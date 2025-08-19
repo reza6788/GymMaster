@@ -1,0 +1,62 @@
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Member {
+  id          Int          @id @default(autoincrement())
+  firstName   String
+  lastName    String
+  email       String       @unique
+  phone       String?
+  joinDate    DateTime     @default(now())
+  membership  Membership?  @relation(fields: [membershipId], references: [id])
+  membershipId Int?
+  attendances Attendance[]
+  payments    Payment[]
+}
+
+model Trainer {
+  id        Int     @id @default(autoincrement())
+  firstName String
+  lastName  String
+  email     String  @unique
+  phone     String?
+  classes   Class[]
+}
+
+model Class {
+  id          Int       @id @default(autoincrement())
+  name        String
+  schedule    DateTime
+  trainer     Trainer   @relation(fields: [trainerId], references: [id])
+  trainerId   Int
+  members     Member[]  @relation("ClassMembers", references: [id])
+}
+
+model Membership {
+  id        Int      @id @default(autoincrement())
+  type      String   // e.g. Monthly, Annual
+  price     Float
+  duration  Int      // duration in days
+  members   Member[]
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  amount    Float
+  date      DateTime @default(now())
+  member    Member   @relation(fields: [memberId], references: [id])
+  memberId  Int
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @default(now())
+  member    Member   @relation(fields: [memberId], references: [id])
+  memberId  Int
+}
